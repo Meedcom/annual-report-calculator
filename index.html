@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Annual Report Calculator</title>
+
+<style>
+body {
+    font-family: Segoe UI, Arial, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+
+h1 {
+    color: #0078d4;
+    margin-top: 0;
+}
+
+.subtitle {
+    color: #666;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: 600;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    box-sizing: border-box;
+}
+
+button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    border: none;
+    background: #0078d4;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #005fa3;
+}
+
+.hidden {
+    display: none;
+}
+
+.section {
+    margin-top: 20px;
+}
+
+.help-box {
+    margin-top: 15px;
+    background: #eef6fd;
+    padding: 15px;
+    border-left: 4px solid #0078d4;
+    border-radius: 4px;
+}
+
+.results {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-left: 5px solid #0078d4;
+    border-radius: 8px;
+}
+
+.formula {
+    background: #eef3f8;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+    line-height: 1.7;
+    font-family: Consolas, monospace;
+}
+
+.result-value {
+    font-size: 24px;
+    color: #0078d4;
+    font-weight: bold;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Annual Report Calculator</h1>
+
+<p class="subtitle">
+Support Investigation Tool for Annual Report Options
+</p>
+
+<label>Select Annual Report Option</label>
+
+<select id="option" onchange="toggleOption()">
+    <option value="">Select Option</option>
+    <option value="1">Option 1 - Qualified OT Hours</option>
+    <option value="3">Option 3 - Time Entry History</option>
+    <option value="4">Option 4 - Earnings & Deductions</option>
+    <option value="5">Option 5 - OT Gross Calculation</option>
+    <option value="6">Option 6 - OT Rate Calculation</option>
+</select>
+
+<!-- OPTION 1 -->
+
+<div id="option1" class="section hidden">
+
+<div class="help-box">
+<b>Option 1</b><br>
+Uses OT Table pay codes and threshold rules to determine qualified overtime hours.
+</div>
+
+<label>Employee Number</label>
+<input type="text" id="emp1">
+
+<label>FLSA Start Date</label>
+<input type="date" id="start1">
+
+<label>FLSA End Date</label>
+<input type="date" id="end1">
+
+<label>OT Table Number</label>
+<input type="text" id="table1">
+
+<label>Hours From Included OT Table Pay Codes</label>
+<input type="number" id="included1" step="0.01">
+
+<label>Excluded PTO Hours</label>
+<input type="number" id="excluded1" step="0.01" value="0">
+
+<label>OT Threshold</label>
+<input type="number" id="threshold1" step="0.01" value="40">
+
+<button onclick="calcOption1()">Calculate</button>
+
+</div>
+
+<!-- OPTION 3 -->
+
+<div id="option3" class="section hidden">
+
+<div class="help-box">
+<b>Option 3</b><br>
+Uses Time Entry History and subtracts excluded PTO hours.
+</div>
+
+<label>Employee Number</label>
+<input type="text" id="emp3">
+
+<label>FLSA Start Date</label>
+<input type="date" id="start3">
+
+<label>FLSA End Date</label>
+<input type="date" id="end3">
+
+<label>OT Hours Found</label>
+<input type="number" id="ot3" step="0.01">
+
+<label>Excluded PTO Hours</label>
+<input type="number" id="pto3" step="0.01">
+
+<button onclick="calcOption3()">Calculate</button>
+
+</div>
+
+<!-- OPTION 4 -->
+
+<div id="option4" class="section hidden">
+
+<div class="help-box">
+<b>Option 4</b><br>
+Uses Earnings & Deductions and subtracts excluded PTO hours.
+</div>
+
+<label>Employee Number</label>
+<input type="text" id="emp4">
+
+<label>FLSA Start Date</label>
+<input type="date" id="start4">
+
+<label>FLSA End Date</label>
+<input type="date" id="end4">
+
+<label>OT Hours Found</label>
+<input type="number" id="ot4" step="0.01">
+
+<label>Excluded PTO Hours</label>
+<input type="number" id="pto4" step="0.01">
+
+<button onclick="calcOption4()">Calculate</button>
+
+</div>
+
+<!-- OPTION 5 -->
+
+<div id="option5" class="section hidden">
+
+<div class="help-box">
+<b>Option 5</b><br>
+Formula: (OT Gross Amount ÷ 1.5) × 0.5
+</div>
+
+<label>Employee Number</label>
+<input type="text" id="emp5">
+
+<label>Total OT Gross Amount</label>
+<input type="number" id="gross5" step="0.01">
+
+<label>Total OT Hours</label>
+<input type="number" id="hours5" step="0.01">
+
+<button onclick="calcOption5()">Calculate</button>
+
+</div>
+
+<!-- OPTION 6 -->
+
+<div id="option6" class="section hidden">
+
+<div class="help-box">
+<b>Option 6</b><br>
+Formula: ((OT Rate ÷ 1.5) × 0.5) × Net Period Calculated Hours
+</div>
+
+<label>Employee Number</label>
+<input type="text" id="emp6">
+
+<label>OT Rate</label>
+<input type="number" id="rate6" step="0.01">
+
+<label>Period Calculated Hours</label>
+<input type="number" id="period6" step="0.01">
+
+<label>Accrual Hours</label>
+<input type="number" id="accrual6" step="0.01">
+
+<button onclick="calcOption6()">Calculate</button>
+
+</div>
+
+<div id="results" class="results hidden"></div>
+
+</div>
+
+<script>
+
+function toggleOption() {
+
+    ['option1','option3','option4','option5','option6']
+        .forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+
+    document.getElementById('results').classList.add('hidden');
+
+    const option = document.getElementById('option').value;
+
+    if(option){
+        document.getElementById('option' + option)
+            .classList.remove('hidden');
+    }
+}
+
+function currency(v){
+    return v.toLocaleString('en-US',{
+        style:'currency',
+        currency:'USD'
+    });
+}
+
+function showResult(html){
+    document.getElementById('results').innerHTML = html;
+    document.getElementById('results').classList.remove('hidden');
+}
+
+function calcOption1(){
+
+    const included = parseFloat(document.getElementById('included1').value) || 0;
+    const excluded = parseFloat(document.getElementById('excluded1').value) || 0;
+    const threshold = parseFloat(document.getElementById('threshold1').value) || 40;
+
+    const subjectHours = included - excluded;
+    const qualifiedHours = Math.max(subjectHours - threshold, 0);
+
+    showResult(`
+        <h2>Option 1 Results</h2>
+
+        <div class="formula">
+        Included Hours = ${included}<br>
+        PTO Hours = ${excluded}<br>
+        Hours Subject To OT = ${subjectHours}<br>
+        Threshold = ${threshold}<br><br>
+
+        Qualified OT Hours = ${qualifiedHours}
+        </div>
+
+        <div class="result-value">
+        Qualified OT Hours: ${qualifiedHours}
+        </div>
+    `);
+}
+
+function calcOption3(){
+
+    const ot = parseFloat(document.getElementById('ot3').value) || 0;
+    const pto = parseFloat(document.getElementById('pto3').value) || 0;
+
+    const result = ot - pto;
+
+    showResult(`
+        <h2>Option 3 Results</h2>
+
+        <div class="formula">
+        OT Hours = ${ot}<br>
+        PTO Hours = ${pto}<br><br>
+
+        Period Calculated Hours = ${result}
+        </div>
+
+        <div class="result-value">
+        Period Calculated Hours: ${result}
+        </div>
+    `);
+}
+
+function calcOption4(){
+
+    const ot = parseFloat(document.getElementById('ot4').value) || 0;
+    const pto = parseFloat(document.getElementById('pto4').value) || 0;
+
+    const result = ot - pto;
+
+    showResult(`
+        <h2>Option 4 Results</h2>
+
+        <div class="formula">
+        OT Hours = ${ot}<br>
+        PTO Hours = ${pto}<br><br>
+
+        Period Calculated Hours = ${result}
+        </div>
+
+        <div class="result-value">
+        Period Calculated Hours: ${result}
+        </div>
+    `);
+}
+
+function calcOption5(){
+
+    const gross = parseFloat(document.getElementById('gross5').value) || 0;
+
+    const result = (gross / 1.5) * 0.5;
+
+    showResult(`
+        <h2>Option 5 Results</h2>
+
+        <div class="formula">
+
+        (${currency(gross)} ÷ 1.5) × 0.5
+
+        <br><br>
+
+        Annual Report Amount =
+        ${currency(result)}
+
+        </div>
+
+        <div class="result-value">
+        ${currency(result)}
+        </div>
+    `);
+}
+
+function calcOption6(){
+
+    const rate = parseFloat(document.getElementById('rate6').value) || 0;
+    const period = parseFloat(document.getElementById('period6').value) || 0;
+    const accrual = parseFloat(document.getElementById('accrual6').value) || 0;
+
+    const netHours = period - accrual;
+    const regularRate = rate / 1.5;
+    const halfRate = regularRate * 0.5;
+    const annual = halfRate * netHours;
+
+    showResult(`
+        <h2>Option 6 Results</h2>
+
+        <div class="formula">
+
+        Period Calculated Hours = ${period}<br>
+        Accrual Hours = ${accrual}<br>
+        Net Hours = ${netHours}<br><br>
+
+        OT Rate = ${currency(rate)}<br>
+        Regular Rate = ${currency(regularRate)}<br>
+        Half-Time Rate = ${currency(halfRate)}<br><br>
+
+        Annual Report Amount =
+        ${currency(annual)}
+
+        </div>
+
+        <div class="result-value">
+        ${currency(annual)}
+        </div>
+    `);
+}
+
+</script>
+
+</body>
+</html>
