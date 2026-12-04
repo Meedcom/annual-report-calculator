@@ -416,16 +416,42 @@ Period Calculated Hours: ${hours}
 
 function calc5(){
 
-    let gross=parseFloat(document.getElementById('gross5').value)||0;
-    let result=(gross/1.5)*0.5;
+    let gross =
+        parseFloat(document.getElementById('gross5').value) || 0;
+
+    let otFactor =
+        parseFloat(document.getElementById('otFactor5').value);
+
+    let premiumFactor =
+        otFactor - 1;
+
+    let baseAmount =
+        gross / otFactor;
+
+    let result =
+        baseAmount * premiumFactor;
 
     show(`
 <h2>Option 5 Results</h2>
 
 <div class="formula">
-(${gross} ÷ 1.5) × 0.5
+
+Selected OT Factor = ${otFactor}
+
+Premium Portion = ${premiumFactor}
+
+Step 1 - Determine Base Amount
+
+${gross} ÷ ${otFactor}
+
+= ${baseAmount.toFixed(2)}
+
+Step 2 - Calculate Premium Portion
+
+${baseAmount.toFixed(2)} × ${premiumFactor}
 
 = ${result.toFixed(2)}
+
 </div>
 
 <div class="result">
