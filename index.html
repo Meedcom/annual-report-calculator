@@ -7,7 +7,7 @@
 
 <style>
 body{
-    font-family:Segoe UI,Arial,sans-serif;
+    font-family: Segoe UI, Arial, sans-serif;
     background:#f4f6f9;
     padding:20px;
 }
@@ -68,7 +68,7 @@ button:hover{
     border-radius:5px;
     margin-top:10px;
     white-space:pre-line;
-    font-family:Consolas,monospace;
+    font-family:Consolas, monospace;
 }
 
 .result{
@@ -94,13 +94,13 @@ button:hover{
 <h1>AQOT Annual Report Calculator</h1>
 
 <select id="option" onchange="showOption()">
-<option value="">Select Option</option>
-<option value="1">Option 1 - Full Time Entry Detail</option>
-<option value="2">Option 2 - New Blended Rate Amount</option>
-<option value="3">Option 3 - Time Entry History</option>
-<option value="4">Option 4 - Earnings & Deductions</option>
-<option value="5">Option 5 - OT Gross Amount</option>
-<option value="6">Option 6 - OT Rate</option>
+    <option value="">Select Option</option>
+    <option value="1">Option 1 - Full Time Entry Detail</option>
+    <option value="2">Option 2 - New Blended Rate Amount</option>
+    <option value="3">Option 3 - Time Entry History</option>
+    <option value="4">Option 4 - Earnings & Deductions</option>
+    <option value="5">Option 5 - OT Gross Amount</option>
+    <option value="6">Option 6 - OT Rate</option>
 </select>
 
 <!-- OPTION 1 -->
@@ -108,10 +108,10 @@ button:hover{
 <div id="option1" class="section hidden">
 
 <div class="help">
-Calculates Qualified OT Hours
+Determines Qualified OT Hours
 </div>
 
-<label>Total Time Entry Hours</label>
+<label>Hours From Time Entry History</label>
 <input id="timeHours1" type="number" step="0.01">
 
 <label>Blended Folder Hours</label>
@@ -154,116 +154,66 @@ Qualified OT Hours
 
 </div>
 
-function calc3(){
+<!-- OPTION 3 -->
 
-    let employee =
-        document.getElementById('emp3').value;
+<div id="option3" class="section hidden">
 
-    let start =
-        document.getElementById('flsaStart3').value;
+<div class="help">
+Uses Time Entry History to determine Period Calculated Hours
+</div>
 
-    let end =
-        document.getElementById('flsaEnd3').value;
+<label>Employee Number</label>
+<input id="emp3" type="text">
 
-    let ot =
-        parseFloat(document.getElementById('otHours3').value) || 0;
+<label>FLSA Start Date</label>
+<input id="flsaStart3" type="date">
 
-    let pto =
-        parseFloat(document.getElementById('ptoHours3').value) || 0;
+<label>FLSA End Date</label>
+<input id="flsaEnd3" type="date">
 
-    let hours =
-        ot - pto;
+<label>Total OT Hours Found in Time Entry History</label>
+<input id="otHours3" type="number" step="0.01">
 
-    show(`
-    <h2>Option 3 Results</h2>
+<label>Excluded PTO Hours</label>
+<input id="ptoHours3" type="number" step="0.01">
 
-    <p><strong>Source:</strong>
-    Time Entry History</p>
+<button onclick="calc3()">Calculate</button>
 
-    <p><strong>Employee:</strong>
-    ${employee}</p>
+</div>
 
-    <p><strong>FLSA Period:</strong>
-    ${start} through ${end}</p>
+<!-- OPTION 4 -->
 
-    <div class="formula">
+<div id="option4" class="section hidden">
 
-OT Hours Found = ${ot}
+<div class="help">
+Uses Payroll Earnings & Deductions to determine Period Calculated Hours
+</div>
 
-Excluded PTO Hours = ${pto}
+<label>Employee Number</label>
+<input id="emp4" type="text">
 
-Period Calculated Hours
+<label>FLSA Start Date</label>
+<input id="flsaStart4" type="date">
 
-${ot} - ${pto}
+<label>FLSA End Date</label>
+<input id="flsaEnd4" type="date">
 
-= ${hours}
+<label>Total OT Hours Found in Payroll Earnings & Deductions</label>
+<input id="otHours4" type="number" step="0.01">
 
-    </div>
+<label>Excluded PTO Hours</label>
+<input id="ptoHours4" type="number" step="0.01">
 
-    <div class="result">
-    Period Calculated Hours: ${hours}
-    </div>
-    `);
-}
+<button onclick="calc4()">Calculate</button>
 
-function calc4(){
-
-    let employee =
-        document.getElementById('emp4').value;
-
-    let start =
-        document.getElementById('flsaStart4').value;
-
-    let end =
-        document.getElementById('flsaEnd4').value;
-
-    let ot =
-        parseFloat(document.getElementById('otHours4').value) || 0;
-
-    let pto =
-        parseFloat(document.getElementById('ptoHours4').value) || 0;
-
-    let hours =
-        ot - pto;
-
-    show(`
-    <h2>Option 4 Results</h2>
-
-    <p><strong>Source:</strong>
-    Payroll Earnings & Deductions</p>
-
-    <p><strong>Employee:</strong>
-    ${employee}</p>
-
-    <p><strong>FLSA Period:</strong>
-    ${start} through ${end}</p>
-
-    <div class="formula">
-
-OT Hours Found = ${ot}
-
-Excluded PTO Hours = ${pto}
-
-Period Calculated Hours
-
-${ot} - ${pto}
-
-= ${hours}
-
-    </div>
-
-    <div class="result">
-    Period Calculated Hours: ${hours}
-    </div>
-    `);
-}
+</div>
 
 <!-- OPTION 5 -->
 
 <div id="option5" class="section hidden">
 
 <div class="help">
-Formula: (OT Gross Amount ÷ 1.5) × .5
+Formula: (OT Gross Amount ÷ 1.5) × 0.5
 </div>
 
 <label>Total OT Gross Amount</label>
@@ -278,7 +228,7 @@ Formula: (OT Gross Amount ÷ 1.5) × .5
 <div id="option6" class="section hidden">
 
 <div class="help">
-Formula: ((OT Rate ÷ 1.5) × .5) × Net Hours
+Formula: ((OT Rate ÷ 1.5) × 0.5) × Net Hours
 </div>
 
 <label>OT Rate</label>
@@ -300,7 +250,7 @@ Formula: ((OT Rate ÷ 1.5) × .5) × Net Hours
 
 <script>
 
-function showOption() {
+function showOption(){
 
     document.querySelectorAll('.section').forEach(x=>{
         x.classList.add('hidden');
@@ -325,77 +275,54 @@ function money(v){
 
 function show(html){
     document.getElementById('results').innerHTML=html;
-    document.getElementById('results')
-        .classList.remove('hidden');
+    document.getElementById('results').classList.remove('hidden');
 }
 
 function calc1(){
 
-    let time =
-        parseFloat(document.getElementById('timeHours1').value)||0;
+    let time=parseFloat(document.getElementById('timeHours1').value)||0;
+    let blend=parseFloat(document.getElementById('blendHours1').value)||0;
+    let threshold=parseFloat(document.getElementById('threshold1').value)||40;
 
-    let blend =
-        parseFloat(document.getElementById('blendHours1').value)||0;
-
-    let threshold =
-        parseFloat(document.getElementById('threshold1').value)||40;
-
-    let subject = time - blend;
-
-    let qualified =
-        Math.max(subject - threshold,0);
+    let subject=time-blend;
+    let qualified=Math.max(subject-threshold,0);
 
     show(`
-    <h2>Option 1 Result</h2>
+<h2>Option 1 Results</h2>
 
-    <div class="formula">
-
-Time Entry Hours = ${time}
+<div class="formula">
+Hours From Time Entry History = ${time}
 
 Minus Blended Folder Hours = ${blend}
 
 Hours Subject To OT = ${subject}
 
-Minus Threshold = ${threshold}
+Minus OT Threshold = ${threshold}
 
 Qualified OT Hours = ${qualified}
+</div>
 
-    </div>
-
-    <div class="result">
-    Qualified OT Hours: ${qualified}
-    </div>
-    `);
+<div class="result">
+Qualified OT Hours: ${qualified}
+</div>
+`);
 }
 
 function calc2(){
 
-    let hours =
-        parseFloat(document.getElementById('qualified2').value)||0;
+    let qualified=parseFloat(document.getElementById('qualified2').value)||0;
+    let blendHours=parseFloat(document.getElementById('blendHrs2').value)||0;
+    let blendAmount=parseFloat(document.getElementById('blendAmt2').value)||0;
+    let factor=parseFloat(document.getElementById('factor2').value)||0;
 
-    let blendHours =
-        parseFloat(document.getElementById('blendHrs2').value)||0;
-
-    let blendAmount =
-        parseFloat(document.getElementById('blendAmt2').value)||0;
-
-    let factor =
-        parseFloat(document.getElementById('factor2').value)||0;
-
-    let blendedRate =
-        blendHours ? blendAmount / blendHours : 0;
-
-    let adjustedRate =
-        blendedRate * factor;
-
-    let amount =
-        adjustedRate * hours;
+    let blendedRate=blendHours ? blendAmount/blendHours : 0;
+    let adjustedRate=blendedRate*factor;
+    let periodAmount=adjustedRate*qualified;
 
     show(`
-    <h2>Option 2 Result</h2>
+<h2>Option 2 Results</h2>
 
-    <div class="formula">
-
+<div class="formula">
 STEP 1 - Calculate Blended Rate
 
 ${blendAmount} ÷ ${blendHours}
@@ -410,148 +337,137 @@ ${blendedRate.toFixed(2)} × ${factor}
 
 STEP 3 - Calculate Period Amount
 
-${adjustedRate.toFixed(2)} × ${hours}
+${adjustedRate.toFixed(2)} × ${qualified}
 
-= ${amount.toFixed(2)}
+= ${periodAmount.toFixed(2)}
+</div>
 
-    </div>
-
-    <div class="result">
-    Period Amount: ${money(amount)}
-    </div>
-    `);
+<div class="result">
+Period Amount: ${money(periodAmount)}
+</div>
+`);
 }
 
 function calc3(){
 
-    let ot =
-        parseFloat(document.getElementById('ot3').value)||0;
+    let employee=document.getElementById('emp3').value;
+    let start=document.getElementById('flsaStart3').value;
+    let end=document.getElementById('flsaEnd3').value;
+    let ot=parseFloat(document.getElementById('otHours3').value)||0;
+    let pto=parseFloat(document.getElementById('ptoHours3').value)||0;
 
-    let pto =
-        parseFloat(document.getElementById('pto3').value)||0;
-
-    let result = ot - pto;
+    let hours=ot-pto;
 
     show(`
-    <h2>Option 3 Result</h2>
+<h2>Option 3 Results</h2>
 
-    <div class="formula">
+<p><strong>Source:</strong> Time Entry History</p>
+<p><strong>Employee:</strong> ${employee}</p>
+<p><strong>FLSA Period:</strong> ${start} through ${end}</p>
+
+<div class="formula">
+OT Hours Found = ${ot}
+
+Excluded PTO Hours = ${pto}
 
 ${ot} - ${pto}
 
-= ${result}
+= ${hours}
+</div>
 
-    </div>
-
-    <div class="result">
-    Period Calculated Hours: ${result}
-    </div>
-    `);
+<div class="result">
+Period Calculated Hours: ${hours}
+</div>
+`);
 }
 
 function calc4(){
 
-    let ot =
-        parseFloat(document.getElementById('ot4').value)||0;
+    let employee=document.getElementById('emp4').value;
+    let start=document.getElementById('flsaStart4').value;
+    let end=document.getElementById('flsaEnd4').value;
+    let ot=parseFloat(document.getElementById('otHours4').value)||0;
+    let pto=parseFloat(document.getElementById('ptoHours4').value)||0;
 
-    let pto =
-        parseFloat(document.getElementById('pto4').value)||0;
-
-    let result = ot - pto;
+    let hours=ot-pto;
 
     show(`
-    <h2>Option 4 Result</h2>
+<h2>Option 4 Results</h2>
 
-    <div class="formula">
+<p><strong>Source:</strong> Payroll Earnings & Deductions</p>
+<p><strong>Employee:</strong> ${employee}</p>
+<p><strong>FLSA Period:</strong> ${start} through ${end}</p>
+
+<div class="formula">
+OT Hours Found = ${ot}
+
+Excluded PTO Hours = ${pto}
 
 ${ot} - ${pto}
 
-= ${result}
+= ${hours}
+</div>
 
-    </div>
-
-    <div class="result">
-    Period Calculated Hours: ${result}
-    </div>
-    `);
+<div class="result">
+Period Calculated Hours: ${hours}
+</div>
+`);
 }
 
 function calc5(){
 
-    let gross =
-        parseFloat(document.getElementById('gross5').value)||0;
-
-    let result =
-        (gross / 1.5) * 0.5;
+    let gross=parseFloat(document.getElementById('gross5').value)||0;
+    let result=(gross/1.5)*0.5;
 
     show(`
-    <h2>Option 5 Result</h2>
+<h2>Option 5 Results</h2>
 
-    <div class="formula">
-
+<div class="formula">
 (${gross} ÷ 1.5) × 0.5
 
 = ${result.toFixed(2)}
+</div>
 
-    </div>
-
-    <div class="result">
-    Annual Report Amount: ${money(result)}
-    </div>
-    `);
+<div class="result">
+Annual Report Amount: ${money(result)}
+</div>
+`);
 }
 
 function calc6(){
 
-    let rate =
-        parseFloat(document.getElementById('rate6').value)||0;
+    let rate=parseFloat(document.getElementById('rate6').value)||0;
+    let period=parseFloat(document.getElementById('period6').value)||0;
+    let accrual=parseFloat(document.getElementById('accrual6').value)||0;
 
-    let period =
-        parseFloat(document.getElementById('period6').value)||0;
-
-    let accrual =
-        parseFloat(document.getElementById('accrual6').value)||0;
-
-    let net = period - accrual;
-
-    let regular =
-        rate / 1.5;
-
-    let half =
-        regular * 0.5;
-
-    let amount =
-        half * net;
+    let net=period-accrual;
+    let regular=rate/1.5;
+    let half=regular*0.5;
+    let amount=half*net;
 
     show(`
-    <h2>Option 6 Result</h2>
+<h2>Option 6 Results</h2>
 
-    <div class="formula">
-
+<div class="formula">
 Period Calculated Hours = ${period}
 
 Minus Accrual Hours = ${accrual}
 
 Net Hours = ${net}
 
-${rate} ÷ 1.5
+${rate} ÷ 1.5 = ${regular.toFixed(2)}
 
-= ${regular.toFixed(2)}
-
-${regular.toFixed(2)} × 0.5
-
-= ${half.toFixed(2)}
+${regular.toFixed(2)} × 0.5 = ${half.toFixed(2)}
 
 ${half.toFixed(2)} × ${net}
 
 = ${amount.toFixed(2)}
+</div>
 
-    </div>
-
-    <div class="result">
-    Annual Report Amount: ${money(amount)}
-    </div>
-    `);
+<div class="result">
+Annual Report Amount: ${money(amount)}
+</div>
+`);
 }
 
 </script>
