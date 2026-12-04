@@ -154,41 +154,109 @@ Qualified OT Hours
 
 </div>
 
-<!-- OPTION 3 -->
+function calc3(){
 
-<div id="option3" class="section hidden">
+    let employee =
+        document.getElementById('emp3').value;
 
-<div class="help">
-Time Entry History Calculation
-</div>
+    let start =
+        document.getElementById('flsaStart3').value;
 
-<label>OT Hours</label>
-<input id="ot3" type="number" step="0.01">
+    let end =
+        document.getElementById('flsaEnd3').value;
 
-<label>Excluded PTO Hours</label>
-<input id="pto3" type="number" step="0.01">
+    let ot =
+        parseFloat(document.getElementById('otHours3').value) || 0;
 
-<button onclick="calc3()">Calculate</button>
+    let pto =
+        parseFloat(document.getElementById('ptoHours3').value) || 0;
 
-</div>
+    let hours =
+        ot - pto;
 
-<!-- OPTION 4 -->
+    show(`
+    <h2>Option 3 Results</h2>
 
-<div id="option4" class="section hidden">
+    <p><strong>Source:</strong>
+    Time Entry History</p>
 
-<div class="help">
-Payroll Earnings & Deductions Calculation
-</div>
+    <p><strong>Employee:</strong>
+    ${employee}</p>
 
-<label>OT Hours</label>
-<input id="ot4" type="number" step="0.01">
+    <p><strong>FLSA Period:</strong>
+    ${start} through ${end}</p>
 
-<label>Excluded PTO Hours</label>
-<input id="pto4" type="number" step="0.01">
+    <div class="formula">
 
-<button onclick="calc4()">Calculate</button>
+OT Hours Found = ${ot}
 
-</div>
+Excluded PTO Hours = ${pto}
+
+Period Calculated Hours
+
+${ot} - ${pto}
+
+= ${hours}
+
+    </div>
+
+    <div class="result">
+    Period Calculated Hours: ${hours}
+    </div>
+    `);
+}
+
+function calc4(){
+
+    let employee =
+        document.getElementById('emp4').value;
+
+    let start =
+        document.getElementById('flsaStart4').value;
+
+    let end =
+        document.getElementById('flsaEnd4').value;
+
+    let ot =
+        parseFloat(document.getElementById('otHours4').value) || 0;
+
+    let pto =
+        parseFloat(document.getElementById('ptoHours4').value) || 0;
+
+    let hours =
+        ot - pto;
+
+    show(`
+    <h2>Option 4 Results</h2>
+
+    <p><strong>Source:</strong>
+    Payroll Earnings & Deductions</p>
+
+    <p><strong>Employee:</strong>
+    ${employee}</p>
+
+    <p><strong>FLSA Period:</strong>
+    ${start} through ${end}</p>
+
+    <div class="formula">
+
+OT Hours Found = ${ot}
+
+Excluded PTO Hours = ${pto}
+
+Period Calculated Hours
+
+${ot} - ${pto}
+
+= ${hours}
+
+    </div>
+
+    <div class="result">
+    Period Calculated Hours: ${hours}
+    </div>
+    `);
+}
 
 <!-- OPTION 5 -->
 
