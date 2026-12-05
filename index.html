@@ -1,296 +1,262 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AQOT Annual Report Calculator</title>
+/* =========================================================
+   AQOT Annual Report Calculator
 
-<style>
-body{
-    font-family: Segoe UI, Arial, sans-serif;
-    background:#f4f6f9;
-    padding:20px;
+   Uses the existing calculator HTML and CSS.
+
+   Option 5:
+   Division factor = 1.5 or 2.0
+   Multiplication factor = always 0.5
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   General helpers
+   --------------------------------------------------------- */
+
+function showOption() {
+  document.querySelectorAll(".section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  document.getElementById("results").classList.add("hidden");
+
+  const option = document.getElementById("option").value;
+
+  if (option) {
+    document
+      .getElementById("option" + option)
+      .classList.remove("hidden");
+  }
 }
 
-.container{
-    max-width:1000px;
-    margin:auto;
-    background:white;
-    padding:25px;
-    border-radius:10px;
-    box-shadow:0 2px 10px rgba(0,0,0,.15);
+function money(value) {
+  return Number(value).toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD"
+  });
 }
 
-h1{
-    color:#0078d4;
+function esc(value) {
+  const characters = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  };
+
+  return String(value).replace(
+    /[&<>"']/g,
+    character => characters[character]
+  );
 }
 
-select,input{
-    width:100%;
-    padding:8px;
-    margin-top:4px;
-    margin-bottom:12px;
-    box-sizing:border-box;
+function show(html) {
+  const results = document.getElementById("results");
+
+  results.innerHTML = html;
+  results.classList.remove("hidden");
+
+  results.scrollIntoView({
+    behavior: "smooth"
+  });
 }
 
-button{
-    background:#0078d4;
-    color:white;
-    border:none;
-    padding:10px 20px;
-    border-radius:5px;
-    cursor:pointer;
+function sum(rows, key) {
+  return rows.reduce(
+    (total, row) => total + (row[key] || 0),
+    0
+  );
 }
 
-button:hover{
-    background:#005fa3;
-}
 
-.hidden{
-    display:none;
-}
-
-.section{
-    margin-top:20px;
-}
-
-.results{
-    margin-top:20px;
-    background:#f8f9fa;
-    padding:20px;
-    border-left:5px solid #0078d4;
-    border-radius:6px;
-}
-
-.formula{
-    background:#eef3f8;
-    padding:15px;
-    border-radius:5px;
-    margin-top:10px;
-    white-space:pre-line;
-    font-family:Consolas, monospace;
-}
-
-.result{
-    font-size:24px;
-    font-weight:bold;
-    margin-top:15px;
-    color:#0078d4;
-}
-
-.help{
-    background:#eef6fd;
-    padding:10px;
-    border-left:4px solid #0078d4;
-    margin-bottom:15px;
-}
-</style>
-</head>
-
-<body>
-
-<div class="container">
-
-<h1>AQOT Annual Report Calculator</h1>
-    
-<select id="option" onchange="showOption()">
-    <option value="">Select Option</option>
-    <option value="1">Option 1 - Full Time Entry Detail</option>
-    <option value="2">Option 2 - New Blended Rate Amount</option>
-    <option value="3">Option 3 - Time Entry History</option>
-    <option value="4">Option 4 - Earnings & Deductions</option>
-    <option value="5">Option 5 - OT Gross Amount</option>
-    <option value="6">Option 6 - OT Rate</option>
-</select>
-
-<!-- OPTION 1 -->
-
-<div id="option1" class="section hidden">
-
-<div class="help">
-Determines Qualified OT Hours
-</div>
-
-<label>Hours From Time Entry History</label>
-<input id="timeHours1" type="number" step="0.01">
-
-<label>Blended Folder Hours</label>
-<input id="blendHours1" type="number" step="0.01">
-
-<label>OT Threshold</label>
-<input id="threshold1" type="number" step="0.01" value="40">
-
-<button onclick="calc1()">Calculate</button>
-
-</div>
-
-<!-- OPTION 2 -->
-
-<div id="option2" class="section hidden">
-
-<div class="help">
-Calculates Period Amount using New Blended Rate
-</div>
-
-<label>
-Qualified OT Hours
-<span style="font-weight:normal;color:#666;">
-(The client needs to tell us the number of qualified hours)
-</span>
-</label>
-
-<input id="qualified2" type="number" step="0.01">
-
-<label>Total Blended Pay Hours</label>
-<input id="blendHrs2" type="number" step="0.01">
-
-<label>Total Blended Pay Amount</label>
-<input id="blendAmt2" type="number" step="0.01">
-
-<label>New Blended Pay Factor</label>
-<input id="factor2" type="number" step="0.01" value="0.5">
-
-<button onclick="calc2()">Calculate</button>
-
-</div>
-
-<!-- OPTION 3 -->
-
-<div id="option3" class="section hidden">
-
-<div class="help">
-Uses Time Entry History to determine Period Calculated Hours
-</div>
-
-<label>Employee Number</label>
-<input id="emp3" type="text">
-
-<label>FLSA Start Date</label>
-<input id="flsaStart3" type="date">
-
-<label>FLSA End Date</label>
-<input id="flsaEnd3" type="date">
-
-<label>Total OT Hours Found in Time Entry History</label>
-<input id="otHours3" type="number" step="0.01">
-
-<label>Excluded PTO Hours</label>
-<input id="ptoHours3" type="number" step="0.01">
-
-<button onclick="calc3()">Calculate</button>
-
-</div>
-
-<!-- OPTION 4 -->
-
-<div id="option4" class="section hidden">
-
-<div class="help">
-Uses Payroll Earnings & Deductions to determine Period Calculated Hours
-</div>
-
-<label>Employee Number</label>
-<input id="emp4" type="text">
-
-<label>FLSA Start Date</label>
-<input id="flsaStart4" type="date">
-
-<label>FLSA End Date</label>
-<input id="flsaEnd4" type="date">
-
-<label>Total OT Hours Found in Payroll Earnings & Deductions</label>
-<input id="otHours4" type="number" step="0.01">
-
-<label>Excluded PTO Hours</label>
-<input id="ptoHours4" type="number" step="0.01">
-
-<button onclick="calc4()">Calculate</button>
-
-</div>
-
-<!-- OPTION 5 -->
-
-<div id="option5" class="section hidden">
-
-<div class="help">
-Formula: (OT Gross Amount ÷ 1.5) × 0.5
-</div>
-
-<label>Total OT Gross Amount</label>
-<input id="gross5" type="number" step="0.01">
-
-<button onclick="calc5()">Calculate</button>
-
-</div>
-
-<!-- OPTION 6 -->
-
-<div id="option6" class="section hidden">
-
-<div class="help">
-Formula: ((OT Rate ÷ 1.5) × 0.5) × Net Hours
-</div>
-
-<label>OT Rate</label>
-<input id="rate6" type="number" step="0.01">
-
-<label>Period Calculated Hours</label>
-<input id="period6" type="number" step="0.01">
-
-<label>Accrual Hours</label>
-<input id="accrual6" type="number" step="0.01">
-
-<button onclick="calc6()">Calculate</button>
-
-</div>
-
-<div id="results" class="results hidden"></div>
-
-</div>
-
-<script>
-
-function showOption(){
-
-    document.querySelectorAll('.section').forEach(x=>{
-        x.classList.add('hidden');
-    });
-
-    document.getElementById('results').classList.add('hidden');
-
-    let option=document.getElementById('option').value;
-
-    if(option){
-        document.getElementById('option'+option)
-            .classList.remove('hidden');
+/* ---------------------------------------------------------
+   Pay-code tables for Options 3 and 4
+   --------------------------------------------------------- */
+
+function addRow(tableId, withAmount) {
+  const tbody = document.querySelector(
+    "#" + tableId + " tbody"
+  );
+
+  const row = document.createElement("tr");
+
+  row.innerHTML = `
+    <td>
+      <input
+        type="text"
+        class="code"
+        placeholder="e.g. 101"
+        aria-label="Pay code"
+      >
+    </td>
+
+    <td>
+      <input
+        type="text"
+        class="desc"
+        placeholder="Description"
+        aria-label="Pay description"
+      >
+    </td>
+
+    <td>
+      <input
+        type="number"
+        step="0.01"
+        class="hours"
+        placeholder="0.00"
+        aria-label="Hours"
+      >
+    </td>
+
+    ${
+      withAmount
+        ? `
+          <td>
+            <input
+              type="number"
+              step="0.01"
+              class="amount"
+              placeholder="0.00"
+              aria-label="Amount"
+            >
+          </td>
+        `
+        : ""
     }
+
+    <td>
+      <button
+        type="button"
+        class="remove"
+        aria-label="Remove pay row"
+      >
+        ✕
+      </button>
+    </td>
+  `;
+
+  row.querySelector(".remove").addEventListener(
+    "click",
+    () => row.remove()
+  );
+
+  tbody.appendChild(row);
 }
 
-function money(v){
-    return Number(v).toLocaleString('en-US',{
-        style:'currency',
-        currency:'USD'
+function readRows(tableId) {
+  const rows = [];
+
+  document
+    .querySelectorAll("#" + tableId + " tbody tr")
+    .forEach(row => {
+      const code = row
+        .querySelector(".code")
+        .value
+        .trim();
+
+      const desc = row
+        .querySelector(".desc")
+        .value
+        .trim();
+
+      const hours =
+        parseFloat(row.querySelector(".hours").value) || 0;
+
+      const amountInput = row.querySelector(".amount");
+
+      const amount = amountInput
+        ? parseFloat(amountInput.value) || 0
+        : null;
+
+      if (code || desc || hours || amount) {
+        rows.push({
+          code,
+          desc,
+          hours,
+          amount
+        });
+      }
     });
+
+  return rows;
 }
 
-function show(html){
-    document.getElementById('results').innerHTML=html;
-    document.getElementById('results').classList.remove('hidden');
+function rowsTable(rows, withAmount) {
+  if (!rows.length) {
+    return "<p><em>None entered</em></p>";
+  }
+
+  let html = `
+    <table class="res-table">
+      <thead>
+        <tr>
+          <th>Pay Code</th>
+          <th>Description</th>
+          <th>Hours</th>
+          ${withAmount ? "<th>Amount</th>" : ""}
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  rows.forEach(row => {
+    html += `
+      <tr>
+        <td>${esc(row.code)}</td>
+        <td>${esc(row.desc)}</td>
+        <td>${row.hours.toFixed(2)}</td>
+
+        ${
+          withAmount
+            ? `<td>${money(row.amount)}</td>`
+            : ""
+        }
+      </tr>
+    `;
+  });
+
+  html += `
+      </tbody>
+    </table>
+  `;
+
+  return html;
 }
 
-function calc1(){
 
-    let time=parseFloat(document.getElementById('timeHours1').value)||0;
-    let blend=parseFloat(document.getElementById('blendHours1').value)||0;
-    let threshold=parseFloat(document.getElementById('threshold1').value)||40;
+/* ---------------------------------------------------------
+   Option 1: Full Time Entry Detail
+   --------------------------------------------------------- */
 
-    let subject=time-blend;
-    let qualified=Math.max(subject-threshold,0);
+function calc1() {
+  const time =
+    parseFloat(
+      document.getElementById("timeHours1").value
+    ) || 0;
 
-    show(`
-<h2>Option 1 Results</h2>
+  const blend =
+    parseFloat(
+      document.getElementById("blendHours1").value
+    ) || 0;
 
-<div class="formula">
+  const threshold =
+    parseFloat(
+      document.getElementById("threshold1").value
+    ) || 40;
+
+  const subject = time - blend;
+
+  const qualified = Math.max(
+    subject - threshold,
+    0
+  );
+
+  show(`
+    <h2>Option 1 Results</h2>
+
+    <div class="formula">
 Hours From Time Entry History = ${time}
 
 Minus Blended Folder Hours = ${blend}
@@ -300,29 +266,52 @@ Hours Subject To OT = ${subject}
 Minus OT Threshold = ${threshold}
 
 Qualified OT Hours = ${qualified}
-</div>
+    </div>
 
-<div class="result">
-Qualified OT Hours: ${qualified}
-</div>
-`);
+    <div class="result">
+      Qualified OT Hours: ${qualified}
+    </div>
+  `);
 }
 
-function calc2(){
 
-    let qualified=parseFloat(document.getElementById('qualified2').value)||0;
-    let blendHours=parseFloat(document.getElementById('blendHrs2').value)||0;
-    let blendAmount=parseFloat(document.getElementById('blendAmt2').value)||0;
-    let factor=parseFloat(document.getElementById('factor2').value)||0;
+/* ---------------------------------------------------------
+   Option 2: New Blended Rate Amount
+   --------------------------------------------------------- */
 
-    let blendedRate=blendHours ? blendAmount/blendHours : 0;
-    let adjustedRate=blendedRate*factor;
-    let periodAmount=adjustedRate*qualified;
+function calc2() {
+  const qualified =
+    parseFloat(
+      document.getElementById("qualified2").value
+    ) || 0;
 
-    show(`
-<h2>Option 2 Results</h2>
+  const blendHours =
+    parseFloat(
+      document.getElementById("blendHrs2").value
+    ) || 0;
 
-<div class="formula">
+  const blendAmount =
+    parseFloat(
+      document.getElementById("blendAmt2").value
+    ) || 0;
+
+  const factor =
+    parseFloat(
+      document.getElementById("factor2").value
+    ) || 0;
+
+  const blendedRate = blendHours
+    ? blendAmount / blendHours
+    : 0;
+
+  const adjustedRate = blendedRate * factor;
+
+  const periodAmount = adjustedRate * qualified;
+
+  show(`
+    <h2>Option 2 Results</h2>
+
+    <div class="formula">
 STEP 1 - Calculate Blended Rate
 
 ${blendAmount} ÷ ${blendHours}
@@ -340,141 +329,291 @@ STEP 3 - Calculate Period Amount
 ${adjustedRate.toFixed(2)} × ${qualified}
 
 = ${periodAmount.toFixed(2)}
-</div>
+    </div>
 
-<div class="result">
-Period Amount: ${money(periodAmount)}
-</div>
-`);
+    <div class="result">
+      Period Amount: ${money(periodAmount)}
+    </div>
+  `);
 }
 
-function calc3(){
 
-    let employee=document.getElementById('emp3').value;
-    let start=document.getElementById('flsaStart3').value;
-    let end=document.getElementById('flsaEnd3').value;
-    let ot=parseFloat(document.getElementById('otHours3').value)||0;
-    let pto=parseFloat(document.getElementById('ptoHours3').value)||0;
+/* ---------------------------------------------------------
+   Options 3 and 4: Source-based pay calculations
 
-    let hours=ot-pto;
+   Option 3:
+   Enter hours and amounts from Time Entry History.
 
-    show(`
-<h2>Option 3 Results</h2>
+   Option 4:
+   Enter hours and amounts from Payroll Earnings
+   and Deductions.
 
-<p><strong>Source:</strong> Time Entry History</p>
-<p><strong>Employee:</strong> ${employee}</p>
-<p><strong>FLSA Period:</strong> ${start} through ${end}</p>
+   Setup pay lists identify which codes to review.
+   Users manually enter the actual hours and amounts.
+   --------------------------------------------------------- */
 
-<div class="formula">
-OT Hours Found = ${ot}
+function calcSource(optionNumber) {
+  const sourceName = optionNumber === 3
+    ? "Time Entry History"
+    : "Payroll Earnings &amp; Deductions";
 
-Excluded PTO Hours = ${pto}
+  const employee = document.getElementById(
+    "emp" + optionNumber
+  ).value;
 
-${ot} - ${pto}
+  const start = document.getElementById(
+    "flsaStart" + optionNumber
+  ).value;
 
-= ${hours}
-</div>
+  const end = document.getElementById(
+    "flsaEnd" + optionNumber
+  ).value;
 
-<div class="result">
-Period Calculated Hours: ${hours}
-</div>
-`);
+  const blendRows = readRows(
+    "blend" + optionNumber
+  );
+
+  const overtimeRows = readRows(
+    "ot" + optionNumber
+  );
+
+  const excludedRows = readRows(
+    "excl" + optionNumber
+  );
+
+  const blendHours = sum(blendRows, "hours");
+  const blendAmount = sum(blendRows, "amount");
+
+  const overtimeHours = sum(overtimeRows, "hours");
+  const overtimeAmount = sum(overtimeRows, "amount");
+
+  const excludedHours = sum(excludedRows, "hours");
+
+  const rawHours = overtimeHours - excludedHours;
+
+  const periodHours = Math.max(rawHours, 0);
+
+  const blendedRate = blendHours
+    ? blendAmount / blendHours
+    : 0;
+
+  const premiumRate = blendedRate * 0.5;
+
+  const qualifiedAmount = premiumRate * periodHours;
+
+  let warnings = "";
+
+  if (start && end && end < start) {
+    warnings += `
+      <div class="warn">
+        FLSA End Date is before the FLSA Start Date.
+      </div>
+    `;
+  }
+
+  if (rawHours < 0) {
+    warnings += `
+      <div class="warn">
+        Excluded hours are greater than the Included OT hours.
+        Period Calculated Hours were stopped at 0.
+      </div>
+    `;
+  }
+
+  if (!blendRows.length) {
+    warnings += `
+      <div class="warn">
+        No Blend Pays entered.
+        The blended rate cannot be calculated.
+      </div>
+    `;
+  }
+
+  if (blendRows.length && !blendHours) {
+    warnings += `
+      <div class="warn">
+        Blend Pay hours total 0.
+        The blended rate cannot be calculated.
+      </div>
+    `;
+  }
+
+  if (!overtimeRows.length) {
+    warnings += `
+      <div class="warn">
+        No Included Overtime Pays entered.
+      </div>
+    `;
+  }
+
+  show(`
+    <h2>Option ${optionNumber} Results</h2>
+
+    ${warnings}
+
+    <p>
+      <strong>Source of hours and amounts:</strong>
+      ${sourceName}
+    </p>
+
+    <p>
+      <strong>Employee:</strong>
+      ${esc(employee)}
+    </p>
+
+    <p>
+      <strong>FLSA Period:</strong>
+      ${esc(start)} through ${esc(end)}
+    </p>
+
+    <h3>Blend Pays</h3>
+
+    ${rowsTable(blendRows, true)}
+
+    <h3>Included Overtime Pays</h3>
+
+    ${rowsTable(overtimeRows, true)}
+
+    <h3>Pays to Exclude from Overtime Hours</h3>
+
+    ${rowsTable(excludedRows, false)}
+
+    <div class="formula">
+STEP 1 - Period Calculated Hours
+
+Included OT Hours = ${overtimeHours.toFixed(2)}
+
+Minus Excluded Pay Hours = ${excludedHours.toFixed(2)}
+
+${overtimeHours.toFixed(2)} - ${excludedHours.toFixed(2)}
+
+= ${periodHours.toFixed(2)}${rawHours < 0 ? " (stopped at 0)" : ""}
+
+
+STEP 2 - Blended Rate
+
+Blend Pay Amount ÷ Blend Pay Hours
+
+${money(blendAmount)} ÷ ${blendHours.toFixed(2)}
+
+= ${blendedRate.toFixed(4)}
+
+
+STEP 3 - Premium Rate
+
+${blendedRate.toFixed(4)} × 0.5
+
+= ${premiumRate.toFixed(4)}
+
+
+STEP 4 - Qualified OT Amount
+
+${premiumRate.toFixed(4)} × ${periodHours.toFixed(2)}
+
+= ${qualifiedAmount.toFixed(2)}
+
+
+Reference - Total Included OT Amount
+
+${money(overtimeAmount)}
+    </div>
+
+    <div class="result">
+      Period Calculated Hours: ${periodHours.toFixed(2)}
+    </div>
+
+    <div class="result">
+      Qualified OT Amount: ${money(qualifiedAmount)}
+    </div>
+  `);
 }
 
-function calc4(){
 
-    let employee=document.getElementById('emp4').value;
-    let start=document.getElementById('flsaStart4').value;
-    let end=document.getElementById('flsaEnd4').value;
-    let ot=parseFloat(document.getElementById('otHours4').value)||0;
-    let pto=parseFloat(document.getElementById('ptoHours4').value)||0;
+/* ---------------------------------------------------------
+   Option 5: OT Gross Amount
 
-    let hours=ot-pto;
+   Only the division factor changes.
+   The multiplication factor is always 0.5.
+   --------------------------------------------------------- */
 
-    show(`
-<h2>Option 4 Results</h2>
+function calc5() {
+  const gross =
+    parseFloat(
+      document.getElementById("gross5").value
+    ) || 0;
 
-<p><strong>Source:</strong> Payroll Earnings & Deductions</p>
-<p><strong>Employee:</strong> ${employee}</p>
-<p><strong>FLSA Period:</strong> ${start} through ${end}</p>
+  const overtimeFactor = parseFloat(
+    document.getElementById("otFactor5").value
+  );
 
-<div class="formula">
-OT Hours Found = ${ot}
+  const premiumFactor = 0.5;
 
-Excluded PTO Hours = ${pto}
+  const baseAmount = gross / overtimeFactor;
 
-${ot} - ${pto}
+  const result = baseAmount * premiumFactor;
 
-= ${hours}
-</div>
+  show(`
+    <h2>Option 5 Results</h2>
 
-<div class="result">
-Period Calculated Hours: ${hours}
-</div>
-`);
-}
+    <div class="formula">
+Selected OT Division Factor = ${overtimeFactor.toFixed(1)}
 
-function calc5(){
+Multiplication Factor = ${premiumFactor.toFixed(1)}
 
-    let gross =
-        parseFloat(document.getElementById('gross5').value) || 0;
 
-    let otFactor =
-        parseFloat(document.getElementById('otFactor5').value);
+Step 1 - Divide OT Gross Amount by Selected Factor
 
-    let premiumFactor =
-        otFactor - 1;
-
-    let baseAmount =
-        gross / otFactor;
-
-    let result =
-        baseAmount * premiumFactor;
-
-    show(`
-<h2>Option 5 Results</h2>
-
-<div class="formula">
-
-Selected OT Factor = ${otFactor}
-
-Premium Portion = ${premiumFactor}
-
-Step 1 - Determine Base Amount
-
-${gross} ÷ ${otFactor}
+${money(gross)} ÷ ${overtimeFactor.toFixed(1)}
 
 = ${baseAmount.toFixed(2)}
 
-Step 2 - Calculate Premium Portion
 
-${baseAmount.toFixed(2)} × ${premiumFactor}
+Step 2 - Multiply by 0.5
+
+${baseAmount.toFixed(2)} × ${premiumFactor.toFixed(1)}
 
 = ${result.toFixed(2)}
+    </div>
 
-</div>
-
-<div class="result">
-Annual Report Amount: ${money(result)}
-</div>
-`);
+    <div class="result">
+      Annual Report Amount: ${money(result)}
+    </div>
+  `);
 }
 
-function calc6(){
 
-    let rate=parseFloat(document.getElementById('rate6').value)||0;
-    let period=parseFloat(document.getElementById('period6').value)||0;
-    let accrual=parseFloat(document.getElementById('accrual6').value)||0;
+/* ---------------------------------------------------------
+   Option 6: OT Rate
+   --------------------------------------------------------- */
 
-    let net=period-accrual;
-    let regular=rate/1.5;
-    let half=regular*0.5;
-    let amount=half*net;
+function calc6() {
+  const rate =
+    parseFloat(
+      document.getElementById("rate6").value
+    ) || 0;
 
-    show(`
-<h2>Option 6 Results</h2>
+  const period =
+    parseFloat(
+      document.getElementById("period6").value
+    ) || 0;
 
-<div class="formula">
+  const accrual =
+    parseFloat(
+      document.getElementById("accrual6").value
+    ) || 0;
+
+  const net = period - accrual;
+
+  const regular = rate / 1.5;
+
+  const half = regular * 0.5;
+
+  const amount = half * net;
+
+  show(`
+    <h2>Option 6 Results</h2>
+
+    <div class="formula">
 Period Calculated Hours = ${period}
 
 Minus Accrual Hours = ${accrual}
@@ -488,15 +627,55 @@ ${regular.toFixed(2)} × 0.5 = ${half.toFixed(2)}
 ${half.toFixed(2)} × ${net}
 
 = ${amount.toFixed(2)}
-</div>
+    </div>
 
-<div class="result">
-Annual Report Amount: ${money(amount)}
-</div>
-`);
+    <div class="result">
+      Annual Report Amount: ${money(amount)}
+    </div>
+  `);
 }
 
-</script>
 
-</body>
-</html>
+/* ---------------------------------------------------------
+   Initialize Options 3 and 4 with one blank row per table
+   --------------------------------------------------------- */
+
+function initializePayTables() {
+  [
+    "blend3",
+    "ot3",
+    "blend4",
+    "ot4"
+  ].forEach(tableId => {
+    const tbody = document.querySelector(
+      "#" + tableId + " tbody"
+    );
+
+    if (tbody && !tbody.rows.length) {
+      addRow(tableId, true);
+    }
+  });
+
+  [
+    "excl3",
+    "excl4"
+  ].forEach(tableId => {
+    const tbody = document.querySelector(
+      "#" + tableId + " tbody"
+    );
+
+    if (tbody && !tbody.rows.length) {
+      addRow(tableId, false);
+    }
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    initializePayTables,
+    { once: true }
+  );
+} else {
+  initializePayTables();
+}
